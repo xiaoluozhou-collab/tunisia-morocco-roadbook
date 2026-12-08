@@ -1376,6 +1376,23 @@ const pulseIcon=L.divIcon({className:"",html:'<div class="pulse"></div>',iconSiz
 let pulseMarker=L.marker(G(CITIES.cmn[0],CITIES.cmn[1]),{icon:pulseIcon,zIndexOffset:999}).addTo(map);
 
 /* ============================================================
+   图片加载容错：边缘节点偶发 503 时自动重试（捕获阶段，覆盖全部 img）
+   ============================================================ */
+function imgRetry(im){
+ if(im.dataset.fatal==="1")return;
+ const n=+(im.dataset.rt||0);
+ if(n>=7){im.dataset.fatal="1";return;}
+ im.dataset.rt=n+1;
+ setTimeout(function(){im.src=im.src.split("?")[0]+"?r="+Date.now();},250*Math.pow(1.4,n));
+}
+document.addEventListener("error",function(e){
+ if(e.target&&e.target.tagName==="IMG")imgRetry(e.target);
+},true);
+document.querySelectorAll("img").forEach(function(im){
+ if(im.complete&&im.naturalWidth===0)imgRetry(im);
+});
+
+/* ============================================================
    通用工具
    ============================================================ */
 function imgEl(id,cls,alt){
